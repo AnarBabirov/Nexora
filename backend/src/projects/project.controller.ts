@@ -1,136 +1,153 @@
 import { ProjectService } from "./project.service.js";
 import type { Request, Response } from "express";
-import type {UpdateProjectInput} from "./project.service.js"
+import type { UpdateProjectInput } from "./project.service.js";
+import { AppError } from "../utils/AppError.js";
+
 export class ProjectController {
     projectService = new ProjectService();
 
-    createProject = async (req: Request, res: Response) => {
+    createProject = async (req: Request<{ workspaceid: string }>, res: Response) => {
+        const { workspaceid } = req.params;
         const data = req.body;
 
         try {
             if (!req.user) {
-                throw new Error("User does not exist!")
+                throw new Error("User does not exist!");
             }
+
             const owner = req.user._id.toString();
 
-            const createPr = await this.projectService.createProject(data, owner)
-            res.status(200).json({
-                message: "Successfuly created a project!",
+            const createPr = await this.projectService.createProject(data, owner, workspaceid);
+
+            res.status(201).json({
+                message: "Successfully created a project!",
                 createPr
-            })
+            });
 
+        } catch (error) {
+            res.status(404).json({
+                message: error instanceof Error ? error.message : "Failed to create project!"
+            });
         }
-        catch (error) {
-            if (error instanceof Error)
+    };
 
-                res.status(404).send({
-                    message: "Falied to create project!"
-                })
+    getMyProjects = async (req: Request<{ workspaceid: string }>, res: Response) => {
+        const { workspaceid } = req.params;
 
-
-        }
-
-
-
-    }
-    getMyProjects = async (req: Request, res: Response) => {
         try {
             if (!req.user) {
-                throw new Error("User does not exist!")
+                throw new Error("User does not exist!");
             }
+
             const userid = req.user._id.toString();
 
-            const getAll = await this.projectService.getAllProject(userid);
+            const getAll = await this.projectService.getAllProject(userid, workspaceid);
+
             res.status(200).json({
                 message: "Projects retrieved successfully!",
                 getAll
-            })
+            });
 
         } catch (error) {
-            if (error instanceof Error)
-
-                res.status(404).send({
-                    message: "Falied to get project!"
-                })
-
-
+            res.status(404).json({
+                message: error instanceof Error ? error.message : "Failed to get projects!"
+            });
         }
-    }
-    getProjectById = async (req: Request<{ projectid: string }>, res: Response) => {
+    };
 
-        const { projectid } = req.params;
+    getProjectById = async (req: Request<{ workspaceid: string; projectid: string }>, res: Response) => {
+        const { workspaceid, projectid } = req.params;
+
         try {
             if (!req.user) {
-                throw new Error("User does not exist!")
+                throw new Error("User does not exist!");
             }
+
             const userid = req.user._id.toString();
 
-            const project= await this.projectService.getProjectById(projectid, userid);
+            const project = await this.projectService.getProjectById(projectid, userid, workspaceid);
+
             res.status(200).json({
-                message: "Projects retrieved successfully!",
+                message: "Project retrieved successfully!",
                 project
-            })
+            });
 
         } catch (error) {
-            if (error instanceof Error)
-
-                res.status(404).send({
-                    message: "Falied to get project!"
-                })
+            res.status(404).json({
+                message: error instanceof Error ? error.message : "Failed to get project!"
+            });
         }
+    };
 
-    }
-    updateProject = async (req: Request<{projectid:string}>, res: Response) => {
+    updateProject = async (req: Request<{ workspaceid: string; projectid: string }>, res: Response) => {
+        const { workspaceid, projectid } = req.params;
+        const data: UpdateProjectInput = req.body;
 
-        const { projectid } = req.params;
-        const data:UpdateProjectInput=req.body;
         try {
             if (!req.user) {
-                throw new Error("User does not exist!")
+                throw new Error("User does not exist!");
             }
+
             const userid = req.user._id.toString();
 
-            const updProject= await this.projectService.updateProject(projectid, userid,data);
+            const updProject = await this.projectService.updateProject(projectid, userid, workspaceid, data);
+
             res.status(200).json({
-                message: "Projects updated successfully!",
+                message: "Project updated successfully!",
                 updProject
-            })
+            });
 
         } catch (error) {
-            if (error instanceof Error)
-
-                res.status(404).send({
-                    message: "Falied to update project!"
-                })
+            res.status(404).json({
+                message: error instanceof Error ? error.message : "Failed to update project!"
+            });
         }
+    };
 
-    }
-    deleteProject = async (req: Request<{projectid:string}>, res: Response) => {
-        const { projectid } = req.params;
+    deleteProject = async (req: Request<{ workspaceid: string; projectid: string }>, res: Response) => {
+        const { workspaceid, projectid } = req.params;
+
         try {
-           if (!req.user) {
-                throw new Error("User does not exist!")
+            if (!req.user) {
+                throw new Error("User does not exist!");
             }
+
             const userid = req.user._id.toString();
 
-            const del = await this.projectService.deleteProject(projectid,userid);
+            const del = await this.projectService.deleteProject(projectid, userid, workspaceid);
+
             res.status(200).json({
                 message: del
-               
-            })
+            });
 
         } catch (error) {
-            if (error instanceof Error)
-
-                res.status(404).send({
-                    message: "Falied to delete project!"
-                })
-
-
+            res.status(404).json({
+                message: error instanceof Error ? error.message : "Failed to delete project!"
+            });
         }
+    };
+    getWorkspaceProjects = async (req: Request<{ workspaceid: string }>, res: Response) => {
+        const { workspaceid } = req.params;
+
+        try {
+            if (!req.user) {
+                throw new AppError("User does not exist!", 401);
+            }
+
+            const userid = req.user._id.toString();
+
+            const getAll = await this.projectService.getWorkspaceProjects(userid, workspaceid);
+
+            res.status(200).json({
+                message: "Projects retrieved successfully!",
+                getAll
+            });
+
+        } catch (error) {
+            res.status(error instanceof AppError ? error.statusCode : 500).json({
+                message: error instanceof Error ? error.message : "Failed to get projects!"
+            });
+        };
     }
+};
 
-
-
-
-}

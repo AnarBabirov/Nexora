@@ -5,6 +5,7 @@ interface IProject {
     description: string,
     owner: Types.ObjectId;
     members: Types.ObjectId[];
+    workspace: Types.ObjectId;
     status: "active" | "completed" | "archived",
     createdAt: Date,
     updatedAt: Date;
@@ -30,6 +31,11 @@ const projectSchema = new Schema<IProject>({
         type: Schema.Types.ObjectId,
         ref: "User"
     }],
+    workspace: {
+        type: Schema.Types.ObjectId,
+        ref: "Workspace",
+        required: true
+    },
     status: {
         type: String,
         enum: ["active", "completed", "archived"],
