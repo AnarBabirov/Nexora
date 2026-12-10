@@ -148,7 +148,7 @@ export class TaskController {
         }
 
     }
-    asignTask = async (req: Request<{ taskid: string, projectid: string }, {}, AssignTaskInput>, res: Response) => {
+    assignTask = async (req: Request<{ taskid: string, projectid: string }, {}, AssignTaskInput>, res: Response) => {
         const { projectid } = req.params;
         const { taskid } = req.params;
         const data = req.body;
