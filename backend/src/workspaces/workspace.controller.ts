@@ -12,10 +12,10 @@ export class WorkspaceController {
                 throw new AppError("user does not exist", 401)
             }
             const userid = req.user._id;
-            const create = await this.workspaceService.createWorkspace(userid, data)
+            const workspace = await this.workspaceService.createWorkspace(userid, data)
             res.status(201).json({
                 message: "Workspace created successfully!",
-                create
+                workspace
             })
 
         }
@@ -63,10 +63,10 @@ export class WorkspaceController {
                 throw new AppError("user does not exist", 401)
             }
             const userid = req.user._id;
-            const workspaces= await this.workspaceService.getWorkspaceById(userid,workspaceid)
+            const workspace= await this.workspaceService.getWorkspaceById(userid,workspaceid)
             res.status(200).json({
                 message: "Workspaces are retrieved successfully!",
-                workspaces
+                workspace
             })
 
         }

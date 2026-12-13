@@ -69,10 +69,10 @@ export class TaskController {
                 throw new AppError("User does not exist", 401)
             };
             const userid = req.user._id;
-            const tasks = await this.taskService.getTasksById(userid, projectid, taskid)
+            const task = await this.taskService.getTasksById(userid, projectid, taskid)
             res.status(200).json({
                 message: "Task has been retrieved successfully!",
-                tasks
+                task
             })
 
 
@@ -99,10 +99,10 @@ export class TaskController {
                 throw new AppError("User does not exist", 401)
             };
             const userid = req.user._id;
-            const updatedTasks = await this.taskService.updateTask(userid, projectid, taskid, data)
+            const updatedTask = await this.taskService.updateTask(userid, projectid, taskid, data)
             res.status(200).json({
                 message: "Task has been updated successfully!",
-                updatedTasks
+                updatedTask
             })
 
 

@@ -14,7 +14,10 @@ export class NotificationService {
     async createNotification(data: CreateNotificationInput): Promise<NotificationResponseDTO> {
         const recipient = await User.findById(data.recipient);
         const sender = await User.findById(data.sender);
-        const project = await Project.findById(data.project);
+        const project = await Project.findOne({_id:data.project,$or:[
+            {owner:data.sender},
+            {members:data.sender}
+        ]});
 
 
         if (!recipient) {
@@ -24,7 +27,7 @@ export class NotificationService {
             throw new AppError("User not found", 404)
         }
         if (!project) {
-            throw new AppError("Project not found", 404)
+            throw new AppError("Project not found or you don't have access", 404)
         }
         if (data.task) {
             const task = await Task.findOne({
